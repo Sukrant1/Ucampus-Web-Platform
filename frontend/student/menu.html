@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCampus</title>
+    <link rel="icon" type="image/png" href="/assets/img/ucampus-icon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/css/styles.css?v=3" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg uc-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/student/menu.html">
+            <span class="uc-brand-badge">U</span>
+            <span>UCampus</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/student/menu.html" class="nav-link fw-semibold text-warning-emphasis">Outlets</a>
+            <a href="/student/orders.html" class="nav-link fw-semibold">My Orders</a>
+            <a href="/student/profile.html" class="nav-link fw-semibold">Profile</a>
+            <a href="/student/cart.html" class="btn btn-uc-primary btn-sm px-3">
+                Cart <span class="badge text-bg-light ms-1" id="cartBadge">0</span>
+            </a>
+            <button id="logoutBtn" class="btn btn-uc-outline btn-sm">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <!-- Outlet Directory View -->
+    <section id="outletsView">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <h1 class="h4 fw-bold mb-0">Campus Food Court</h1>
+                <p class="text-muted small mb-0" id="welcomeText">Select an outlet or add top dishes directly.</p>
+            </div>
+            <input type="search" id="outletSearchInput" class="form-control uc-search-pill" placeholder="Search Yum's" style="max-width: 280px;">
+        </div>
+        <div id="outletsGrid">
+            <div class="text-center py-5 text-muted">Loading outlets...</div>
+        </div>
+    </section>
+
+    <!-- Selected Outlet Menu View -->
+    <section id="menuView" class="d-none">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+            <div>
+                <a href="/student/menu.html" class="btn btn-uc-outline btn-sm mb-2">← All Outlets</a>
+                <h1 class="h3 fw-bold mb-1" id="outletTitle">Outlet Menu</h1>
+                <p class="text-muted small mb-0" id="outletMeta"></p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input type="search" id="searchInput" class="form-control form-control-sm" placeholder="Search dishes..." style="min-width: 200px;">
+                <select id="sortSelect" class="form-select form-select-sm" style="width: auto;">
+                    <option value="popular">Most Popular</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                </select>
+                <div class="form-check form-switch mb-0 ms-1">
+                    <input class="form-check-input" type="checkbox" id="vegOnlySwitch">
+                    <label class="form-check-label small fw-semibold" for="vegOnlySwitch">Veg Only</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4" id="categoryPills"></div>
+
+        <div class="row g-3" id="menuGrid">
+            <div class="col-12 text-center py-5 text-muted">Loading menu...</div>
+        </div>
+
+        <div class="d-flex justify-content-center align-items-center gap-2 mt-4" id="paginationBar"></div>
+    </section>
+</main>
+
+<script type="module" src="/assets/js/pages/student-menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart — UCampus Student</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg uc-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/student/menu.html">
+            <span class="uc-brand-badge">U</span>
+            <span>UCampus</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/student/menu.html" class="nav-link fw-semibold">Menu</a>
+            <a href="/student/orders.html" class="nav-link fw-semibold">My Orders</a>
+            <a href="/student/profile.html" class="nav-link fw-semibold">Profile</a>
+            <button id="logoutBtn" class="btn btn-uc-outline btn-sm">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <h1 class="h3 fw-bold mb-4">Your Cart &amp; Checkout</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="uc-card p-3 p-md-4" id="cartContainer">
+                <div class="text-center py-4 text-muted">Loading cart...</div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="uc-card p-4">
+                <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Subtotal</span>
+                    <span id="subtotalText">₹0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Tax (5%)</span>
+                    <span id="taxText">₹0.00</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                    <span>Total</span>
+                    <span id="totalText">₹0.00</span>
+                </div>
+
+                <form id="checkoutForm">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="pickupSlot">Pickup Time Slot</label>
+                        <select class="form-select" id="pickupSlot" required>
+                            <option value="ASAP (15-20 mins)">ASAP (15–20 mins)</option>
+                            <option value="12:00 PM - 12:15 PM">12:00 PM – 12:15 PM</option>
+                            <option value="12:30 PM - 12:45 PM">12:30 PM – 12:45 PM</option>
+                            <option value="1:00 PM - 1:15 PM">1:00 PM – 1:15 PM</option>
+                            <option value="4:30 PM - 4:45 PM">4:30 PM – 4:45 PM</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="paymentMethod">Payment Method</label>
+                        <select class="form-select" id="paymentMethod" required>
+                            <option value="CASH_ON_PICKUP">Cash on Pickup</option>
+                            <option value="MOCK_ONLINE">Online Payment (Simulated)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="instructions">Special Instructions</label>
+                        <textarea class="form-control" id="instructions" rows="2" maxlength="300" placeholder="e.g., Less spicy, extra chutney"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-uc-primary w-100 py-2" id="placeOrderBtn" disabled>
+                        Place Order
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Mock Online Payment Modal -->
+<div class="modal fade" id="mockPayModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Simulated Online Payment</h5>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2">Order <strong id="modalOrderNumber"></strong> created.</p>
+                <p class="mb-0">Amount: <strong id="modalAmount"></strong></p>
+                <p class="small text-muted">Reference: <code id="modalRef"></code></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger" id="failPayBtn">Simulate Failure</button>
+                <button type="button" class="btn btn-success" id="confirmPayBtn">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/assets/js/pages/student-cart.js"></script>
+</body>
+</html>
