@@ -6,7 +6,7 @@
     --uc-primary-soft: #fff7ed;
     --uc-charcoal: #1c1917;
     --uc-muted: #78716c;
-    --uc-bg: #faf8f5;
+    --uc-bg: #f3ede4;
     --uc-surface: #ffffff;
     --uc-border: #e7e5e4;
     --uc-green: #16a34a;
@@ -24,6 +24,9 @@
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--uc-bg);
+    background-image: radial-gradient(circle at 18% 0%, rgba(249, 115, 22, 0.08) 0%, transparent 45%),
+                      radial-gradient(circle at 85% 10%, rgba(234, 88, 12, 0.06) 0%, transparent 40%);
+    background-attachment: fixed;
     color: var(--uc-charcoal);
     min-height: 100vh;
     display: flex;
