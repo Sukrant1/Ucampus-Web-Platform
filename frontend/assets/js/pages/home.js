@@ -17,6 +17,10 @@ async function initNav() {
             <span class="small text-muted d-none d-sm-inline">Hi, ${escapeHtml(user.fullName)}</span>
             <a href="${getPortalHome(user)}" class="btn btn-uc-primary btn-sm px-3">Go to Portal</a>
         `;
+        const sub = document.getElementById('homeSubtitle');
+        if (sub) {
+            sub.textContent = `Welcome, ${user.fullName} - choose an outlet to start ordering`;
+        }
     }
 }
 

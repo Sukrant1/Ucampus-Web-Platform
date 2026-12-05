@@ -20,7 +20,7 @@ async function init() {
     if (outletId) {
         await initOutletMenu(user);
     } else {
-        document.getElementById('welcomeText').textContent = `Welcome, ${user.fullName} — choose an outlet to start ordering`;
+        document.getElementById('welcomeText').textContent = `Welcome, ${user.fullName} - choose an outlet to start ordering`;
         await initOutletsDirectory();
     }
 }
