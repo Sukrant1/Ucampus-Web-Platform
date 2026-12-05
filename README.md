@@ -1,4 +1,4 @@
-# UCampus — Smart University Canteen Management & Food Ordering System
+# UCampus - Smart University Canteen Management & Food Ordering System
 
 UCampus is a full-stack web application for university canteens: students browse the menu, manage a persistent cart, schedule pickup slots, pay (Cash on Pickup or Simulated Online), and track order prep live; kitchen staff manage the live order queue; admins manage menus, categories, users, and sales analytics.
 
