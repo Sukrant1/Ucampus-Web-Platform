@@ -14,6 +14,7 @@ public record PaymentResponse(
         BigDecimal amount,
         String providerReference,
         Instant paidAt,
-        String message
+        String message,
+        String gatewayKey
 ) {
 }

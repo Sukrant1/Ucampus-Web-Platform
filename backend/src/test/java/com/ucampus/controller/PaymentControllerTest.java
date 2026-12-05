@@ -246,4 +246,34 @@ class PaymentControllerTest {
                                 new InitiatePaymentRequest(orderId, PaymentMethod.MOCK_ONLINE))))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void razorpayInitiateAndVerifyFlow() throws Exception {
+        Cookie studentCookie = registerAndLogin("pay.rzp@university.edu", "STU2026304");
+        long orderId = createOrderForStudent(studentCookie, PaymentMethod.RAZORPAY);
+
+        MvcResult initResult = mockMvc.perform(post("/api/v1/payments/initiate")
+                        .with(csrf())
+                        .cookie(studentCookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new InitiatePaymentRequest(orderId, PaymentMethod.RAZORPAY))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.paymentMethod").value("RAZORPAY"))
+                .andExpect(jsonPath("$.data.paymentStatus").value("PENDING"))
+                .andExpect(jsonPath("$.data.providerReference", startsWith("order_rzp_")))
+                .andReturn();
+
+        String ref = objectMapper.readTree(initResult.getResponse().getContentAsString())
+                .path("data").path("providerReference").asText();
+
+        mockMvc.perform(post("/api/v1/payments/verify")
+                        .with(csrf())
+                        .cookie(studentCookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new VerifyPaymentRequest(orderId, ref, true))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.paymentStatus").value("SUCCESS"))
+                .andExpect(jsonPath("$.data.paidAt", notNullValue()));
+    }
 }

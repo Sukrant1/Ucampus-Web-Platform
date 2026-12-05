@@ -15,6 +15,7 @@ import com.ucampus.repository.OrderRepository;
 import com.ucampus.repository.PaymentRepository;
 import com.ucampus.service.payment.PaymentGateway;
 import com.ucampus.service.payment.PaymentResult;
+import com.ucampus.service.payment.RazorpayPaymentGateway;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +79,15 @@ public class PaymentService {
         }
 
         PaymentGateway gateway = resolveGateway(payment.getPaymentMethod());
-        PaymentResult result = gateway.verify(order, request.providerReference().trim(), request.success());
+        PaymentResult result;
+        if (gateway instanceof RazorpayPaymentGateway rzp && rzp.isLiveConfigured()) {
+            result = rzp.verifySignature(
+                    request.providerReference().trim(),
+                    request.razorpayPaymentId(),
+                    request.razorpaySignature());
+        } else {
+            result = gateway.verify(order, request.providerReference().trim(), request.success());
+        }
 
         payment.setPaymentStatus(result.status());
         payment.setProviderReference(result.providerReference());
@@ -111,6 +120,11 @@ public class PaymentService {
     }
 
     private PaymentResponse toResponse(Payment payment, Order order, String message) {
+        String gatewayKey = null;
+        if (payment.getPaymentMethod() == PaymentMethod.RAZORPAY
+                && gateways.get(PaymentMethod.RAZORPAY) instanceof RazorpayPaymentGateway rzp) {
+            gatewayKey = rzp.getKeyId();
+        }
         return new PaymentResponse(
                 payment.getId(),
                 order.getId(),
@@ -120,7 +134,8 @@ public class PaymentService {
                 payment.getAmount(),
                 payment.getProviderReference(),
                 payment.getPaidAt(),
-                message
+                message,
+                gatewayKey
         );
     }
 }

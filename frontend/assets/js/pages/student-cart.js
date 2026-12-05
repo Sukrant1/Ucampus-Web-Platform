@@ -122,7 +122,38 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
             paymentMethod
         });
 
-        if (paymentMethod === 'MOCK_ONLINE') {
+        if (paymentMethod === 'RAZORPAY' && payInit.gatewayKey && window.Razorpay) {
+            const rzp = new window.Razorpay({
+                key: payInit.gatewayKey,
+                amount: Math.round(Number(order.totalAmount) * 100),
+                currency: 'INR',
+                name: 'UCampus',
+                description: `Order ${order.orderNumber}`,
+                order_id: payInit.providerReference,
+                handler: async (rzpResp) => {
+                    try {
+                        await api.post('/payments/verify', {
+                            orderId: order.id,
+                            providerReference: rzpResp.razorpay_order_id || payInit.providerReference,
+                            success: true,
+                            razorpayPaymentId: rzpResp.razorpay_payment_id,
+                            razorpaySignature: rzpResp.razorpay_signature
+                        });
+                        showToast('Razorpay payment confirmed!');
+                        window.location.href = '/student/orders.html';
+                    } catch (verifyErr) {
+                        showToast(verifyErr.message, 'error');
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        showToast('Payment cancelled. You can retry from Orders.', 'warning');
+                        window.location.href = '/student/orders.html';
+                    }
+                }
+            });
+            rzp.open();
+        } else if (paymentMethod === 'MOCK_ONLINE' || paymentMethod === 'RAZORPAY') {
             pendingOrderId = order.id;
             pendingProviderRef = payInit.providerReference;
             document.getElementById('modalOrderNumber').textContent = order.orderNumber;

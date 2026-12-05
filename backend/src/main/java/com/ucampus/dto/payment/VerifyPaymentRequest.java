@@ -10,6 +10,11 @@ public record VerifyPaymentRequest(
         @NotBlank(message = "Provider reference is required")
         String providerReference,
 
-        boolean success
+        boolean success,
+        String razorpayPaymentId,
+        String razorpaySignature
 ) {
+    public VerifyPaymentRequest(Long orderId, String providerReference, boolean success) {
+        this(orderId, providerReference, success, null, null);
+    }
 }

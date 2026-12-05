@@ -10,6 +10,7 @@ let searchQuery = '';
 let vegOnly = false;
 let sortMode = 'popular';
 let currentPage = 0;
+let cartQtyMap = new Map();
 
 async function init() {
     const user = await requireRole(['ROLE_STUDENT']);
@@ -25,13 +26,68 @@ async function init() {
     }
 }
 
+function syncCartState(cart) {
+    cartQtyMap.clear();
+    for (const ci of cart?.items || []) {
+        cartQtyMap.set(ci.menuItemId, { cartItemId: ci.id, quantity: ci.quantity });
+    }
+    document.getElementById('cartBadge').textContent = cart?.totalItems || 0;
+}
+
 async function loadCartBadge() {
     try {
         const cart = await api.get('/cart');
-        document.getElementById('cartBadge').textContent = cart.totalItems || 0;
+        syncCartState(cart);
     } catch {
         // ignore
     }
+}
+
+function renderCartControl(item) {
+    const outOfStock = item.stockQuantity !== null && item.stockQuantity <= 0;
+    const disabled = !item.available || outOfStock;
+    const entry = cartQtyMap.get(item.id);
+    if (entry && entry.quantity > 0) {
+        return `
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-uc-outline dec-cart-btn" data-id="${item.id}" data-cart-item-id="${entry.cartItemId}" data-qty="${entry.quantity}">−</button>
+                <span class="btn btn-uc-primary disabled fw-bold px-2" style="opacity: 1;">+${entry.quantity}</span>
+                <button type="button" class="btn btn-uc-outline inc-cart-btn" data-id="${item.id}" ${disabled ? 'disabled' : ''}>+</button>
+            </div>
+        `;
+    }
+    return `
+        <button type="button" class="btn btn-uc-primary btn-sm px-3 add-cart-btn" data-id="${item.id}" ${disabled ? 'disabled' : ''}>
+            ${disabled ? 'Unavailable' : '+ Add'}
+        </button>
+    `;
+}
+
+function bindCartControls(container) {
+    container.querySelectorAll('.add-cart-btn, .inc-cart-btn').forEach((btn) => {
+        btn.addEventListener('click', () => addToCart(Number(btn.dataset.id), btn, false));
+    });
+    container.querySelectorAll('.dec-cart-btn').forEach((btn) => {
+        btn.addEventListener('click', () => decrementCartItem(
+            Number(btn.dataset.id),
+            Number(btn.dataset.cartItemId),
+            Number(btn.dataset.qty),
+            btn
+        ));
+    });
+}
+
+function refreshAllCartSlots() {
+    document.querySelectorAll('[data-cart-slot]').forEach((slot) => {
+        const id = Number(slot.dataset.cartSlot);
+        const item = {
+            id,
+            available: slot.dataset.available !== 'false',
+            stockQuantity: slot.dataset.stock === '' ? null : Number(slot.dataset.stock)
+        };
+        slot.innerHTML = renderCartControl(item);
+        bindCartControls(slot);
+    });
 }
 
 function formatTime(t) {
@@ -65,9 +121,9 @@ function renderOutlets(list) {
                             <p class="text-muted small mb-3 flex-grow-1">${escapeHtml(item.description || '')}</p>
                             <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                 <span class="fw-bold">${formatCurrency(item.price)}</span>
-                                <button class="btn btn-uc-primary btn-sm px-3 add-cart-btn" data-id="${item.id}" ${disabled ? 'disabled' : ''}>
-                                    ${disabled ? 'Unavailable' : '+ Add'}
-                                </button>
+                                <div data-cart-slot="${item.id}" data-available="${item.available}" data-stock="${item.stockQuantity ?? ''}">
+                                    ${renderCartControl(item)}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -97,9 +153,7 @@ function renderOutlets(list) {
         `;
     }).join('');
 
-    grid.querySelectorAll('.add-cart-btn').forEach((btn) => {
-        btn.addEventListener('click', () => addToCart(Number(btn.dataset.id), btn, false));
-    });
+    bindCartControls(grid);
 }
 
 async function initOutletsDirectory() {
@@ -205,9 +259,9 @@ async function loadMenu() {
                             <p class="text-muted small mb-3 flex-grow-1">${escapeHtml(item.description || '')}</p>
                             <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                 <span class="fw-bold">${formatCurrency(item.price)}</span>
-                                <button class="btn btn-uc-primary btn-sm add-cart-btn" data-id="${item.id}" ${disabled ? 'disabled' : ''}>
-                                    ${disabled ? 'Unavailable' : '+ Add'}
-                                </button>
+                                <div data-cart-slot="${item.id}" data-available="${item.available}" data-stock="${item.stockQuantity ?? ''}">
+                                    ${renderCartControl(item)}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -215,9 +269,7 @@ async function loadMenu() {
             `;
         }).join('');
 
-        grid.querySelectorAll('.add-cart-btn').forEach((btn) => {
-            btn.addEventListener('click', () => addToCart(Number(btn.dataset.id), btn, false));
-        });
+        bindCartControls(grid);
 
         renderPagination(page);
     } catch (err) {
@@ -229,7 +281,8 @@ async function addToCart(menuItemId, btn, replaceCart) {
     btn.disabled = true;
     try {
         const cart = await api.post('/cart/items', { menuItemId, quantity: 1, replaceCart });
-        document.getElementById('cartBadge').textContent = cart.totalItems || 0;
+        syncCartState(cart);
+        refreshAllCartSlots();
         showToast('Added to cart');
     } catch (err) {
         if (err.status === 409 && !replaceCart && confirm(err.message)) {
@@ -237,7 +290,20 @@ async function addToCart(menuItemId, btn, replaceCart) {
             return;
         }
         showToast(err.message, 'error');
-    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function decrementCartItem(menuItemId, cartItemId, currentQty, btn) {
+    btn.disabled = true;
+    try {
+        const cart = currentQty <= 1
+            ? await api.delete(`/cart/items/${cartItemId}`)
+            : await api.put(`/cart/items/${cartItemId}`, { quantity: currentQty - 1 });
+        syncCartState(cart);
+        refreshAllCartSlots();
+    } catch (err) {
+        showToast(err.message, 'error');
         btn.disabled = false;
     }
 }

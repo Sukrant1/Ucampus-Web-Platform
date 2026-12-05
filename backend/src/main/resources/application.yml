@@ -54,3 +54,6 @@ ucampus:
   business:
     tax-rate: ${UCAMPUS_TAX_RATE:0.05}
     default-canteen-code: ${UCAMPUS_DEFAULT_CANTEEN_CODE:MAIN_CANTEEN}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
