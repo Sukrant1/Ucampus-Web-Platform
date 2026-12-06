@@ -94,7 +94,7 @@ function formatTime(t) {
     return t ? String(t).slice(0, 5) : '';
 }
 
-function renderOutlets(list) {
+function renderOutlets(list, showAllMatched = false) {
     const grid = document.getElementById('outletsGrid');
     if (!list || list.length === 0) {
         grid.innerHTML = '<div class="text-center py-5 text-muted">No outlets found.</div>';
@@ -102,7 +102,8 @@ function renderOutlets(list) {
     }
 
     grid.innerHTML = list.map((o) => {
-        const itemsHtml = (o.previewItems || []).slice(0, 3).map((item) => {
+        const previewList = showAllMatched ? (o.previewItems || []) : (o.previewItems || []).slice(0, 3);
+        const itemsHtml = previewList.map((item) => {
             const vegDot = item.vegetarian
                 ? '<span class="uc-veg-dot" title="Vegetarian"></span>'
                 : '<span class="uc-nonveg-dot" title="Non-Vegetarian"></span>';
@@ -160,11 +161,41 @@ async function initOutletsDirectory() {
     allOutlets = await api.get('/outlets');
     renderOutlets(allOutlets);
 
+    let searchTimer = null;
     document.getElementById('outletSearchInput').addEventListener('input', (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        renderOutlets(allOutlets.filter((o) =>
-            o.name.toLowerCase().includes(q) || o.location.toLowerCase().includes(q)));
+        clearTimeout(searchTimer);
+        const raw = e.target.value.trim();
+        searchTimer = setTimeout(() => handleDirectorySearch(raw), 180);
     });
+}
+
+async function handleDirectorySearch(raw) {
+    if (!raw) {
+        renderOutlets(allOutlets);
+        return;
+    }
+    const qLower = raw.toLowerCase();
+    const results = await Promise.all(allOutlets.map(async (o) => {
+        const outletMatches = o.name.toLowerCase().includes(qLower) || o.location.toLowerCase().includes(qLower);
+        if (outletMatches) {
+            return o;
+        }
+        try {
+            const page = await api.get(`/menu?outletId=${o.id}&search=${encodeURIComponent(raw)}&availableOnly=true&size=12`);
+            const items = page?.content || [];
+            return items.length > 0 ? { ...o, previewItems: items } : null;
+        } catch {
+            return null;
+        }
+    }));
+
+    const filtered = results.filter(Boolean);
+    if (filtered.length === 0) {
+        document.getElementById('outletsGrid').innerHTML =
+            `<div class="text-center py-5 text-muted">No outlets or dishes found for "${escapeHtml(raw)}".</div>`;
+        return;
+    }
+    renderOutlets(filtered, true);
 }
 
 async function initOutletMenu() {
