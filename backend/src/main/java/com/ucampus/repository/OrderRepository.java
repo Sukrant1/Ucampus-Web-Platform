@@ -25,8 +25,11 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
 
     Optional<Order> findFirstByUserIdAndStatusInOrderByCreatedAtDesc(Long userId, Collection<OrderStatus> statuses);
 
-    @EntityGraph(attributePaths = {"items", "payment", "user"})
+    @EntityGraph(attributePaths = {"items", "payment", "user", "canteen"})
     List<Order> findByCanteenIdAndStatusInOrderByCreatedAtAsc(Long canteenId, Collection<OrderStatus> statuses);
+
+    @EntityGraph(attributePaths = {"items", "payment", "user", "canteen"})
+    List<Order> findByStatusInOrderByCreatedAtAsc(Collection<OrderStatus> statuses);
 
     long countByCanteenIdAndStatus(Long canteenId, OrderStatus status);
 

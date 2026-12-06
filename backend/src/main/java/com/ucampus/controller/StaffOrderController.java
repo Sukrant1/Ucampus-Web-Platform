@@ -28,8 +28,9 @@ public class StaffOrderController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<StaffOrderResponse>>> getQueue(
-            @RequestParam(required = false) List<OrderStatus> status) {
-        return ResponseEntity.ok(ApiResponse.ok(staffOrderService.getOrderQueue(status)));
+            @RequestParam(required = false) List<OrderStatus> status,
+            @RequestParam(required = false) Long outletId) {
+        return ResponseEntity.ok(ApiResponse.ok(staffOrderService.getOrderQueue(status, outletId)));
     }
 
     @PatchMapping("/{id}/status")

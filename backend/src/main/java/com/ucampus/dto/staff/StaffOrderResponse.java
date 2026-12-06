@@ -10,6 +10,8 @@ import java.util.List;
 public record StaffOrderResponse(
         Long id,
         String orderNumber,
+        Long canteenId,
+        String canteenName,
         OrderStatus status,
         String customerName,
         String customerEmail,

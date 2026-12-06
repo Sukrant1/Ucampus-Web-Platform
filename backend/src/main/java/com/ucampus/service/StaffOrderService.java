@@ -46,13 +46,14 @@ public class StaffOrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<StaffOrderResponse> getOrderQueue(List<OrderStatus> statuses) {
-        Canteen canteen = canteenService.getDefaultActiveCanteen();
+    public List<StaffOrderResponse> getOrderQueue(List<OrderStatus> statuses, Long outletId) {
         List<OrderStatus> targetStatuses = (statuses == null || statuses.isEmpty())
                 ? DEFAULT_QUEUE_STATUSES
                 : statuses;
-        return orderRepository.findByCanteenIdAndStatusInOrderByCreatedAtAsc(canteen.getId(), targetStatuses)
-                .stream()
+        List<Order> orders = (outletId != null)
+                ? orderRepository.findByCanteenIdAndStatusInOrderByCreatedAtAsc(outletId, targetStatuses)
+                : orderRepository.findByStatusInOrderByCreatedAtAsc(targetStatuses);
+        return orders.stream()
                 .map(this::toStaffResponse)
                 .toList();
     }
@@ -131,6 +132,8 @@ public class StaffOrderService {
         return new StaffOrderResponse(
                 order.getId(),
                 order.getOrderNumber(),
+                order.getCanteen().getId(),
+                order.getCanteen().getName(),
                 order.getStatus(),
                 customer.getFullName(),
                 customer.getEmail(),

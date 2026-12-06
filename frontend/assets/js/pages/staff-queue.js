@@ -60,6 +60,7 @@ async function loadQueue() {
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div>
                             <div class="fw-bold">${escapeHtml(o.orderNumber)}</div>
+                            <span class="badge text-bg-warning-subtle text-dark border mb-1">${escapeHtml(o.canteenName || 'Outlet')}</span>
                             <div class="small text-muted">${escapeHtml(o.customerName)} (${escapeHtml(o.studentId || o.customerPhone || '')})</div>
                         </div>
                         <span class="uc-status-badge status-${o.status}">${o.status.replaceAll('_', ' ')}</span>
