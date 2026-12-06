@@ -49,29 +49,26 @@ public class AdminDashboardService {
 
     @Transactional(readOnly = true)
     public AdminDashboardResponse getDashboard() {
-        Canteen canteen = canteenService.getDefaultActiveCanteen();
-        Long canteenId = canteen.getId();
-
-        long totalOrders = orderRepository.countByCanteenId(canteenId);
-        long pendingOrders = orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.PLACED);
+        long totalOrders = orderRepository.count();
+        long pendingOrders = orderRepository.countByStatus(OrderStatus.PLACED);
         long activeOrders = pendingOrders
-                + orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.ACCEPTED)
-                + orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.PREPARING)
-                + orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.READY_FOR_PICKUP);
-        long completedOrders = orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.COMPLETED);
-        long cancelledOrRejected = orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.CANCELLED)
-                + orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.REJECTED);
+                + orderRepository.countByStatus(OrderStatus.ACCEPTED)
+                + orderRepository.countByStatus(OrderStatus.PREPARING)
+                + orderRepository.countByStatus(OrderStatus.READY_FOR_PICKUP);
+        long completedOrders = orderRepository.countByStatus(OrderStatus.COMPLETED);
+        long cancelledOrRejected = orderRepository.countByStatus(OrderStatus.CANCELLED)
+                + orderRepository.countByStatus(OrderStatus.REJECTED);
 
-        BigDecimal totalRevenue = safeAmount(
-                orderRepository.sumTotalAmountByCanteenAndStatus(canteenId, OrderStatus.COMPLETED));
+        BigDecimal totalRevenue = safeAmount(orderRepository.sumTotalAmountByStatus(OrderStatus.COMPLETED));
         Instant startOfToday = LocalDate.now(ZoneOffset.UTC).atStartOfDay(ZoneOffset.UTC).toInstant();
-        BigDecimal todayRevenue = safeAmount(orderRepository.sumCompletedRevenueSince(canteenId, startOfToday));
+        BigDecimal todayRevenue = safeAmount(orderRepository.sumAllCompletedRevenueSince(startOfToday));
 
-        long availableMenuItems = menuItemRepository.countByCanteenIdAndAvailableTrue(canteenId);
+        long availableMenuItems = menuItemRepository.countByAvailableTrue();
         long totalStudents = userRepository.countByRoleName(RoleName.ROLE_STUDENT);
 
-        List<TopSellingItemResponse> topItems = getTopSellingItems(canteenId, 5);
-        List<StaffOrderResponse> recentOrders = orderRepository.findTop10ByCanteenIdOrderByCreatedAtDesc(canteenId)
+        Canteen canteen = canteenService.getDefaultActiveCanteen();
+        List<TopSellingItemResponse> topItems = getTopSellingItems(canteen.getId(), 5);
+        List<StaffOrderResponse> recentOrders = orderRepository.findTop10ByOrderByCreatedAtDesc()
                 .stream()
                 .map(staffOrderService::toStaffResponse)
                 .toList();
@@ -98,8 +95,8 @@ public class AdminDashboardService {
         Long canteenId = canteen.getId();
 
         Instant since = Instant.now().minus(safeDays, ChronoUnit.DAYS);
-        BigDecimal revenue = safeAmount(orderRepository.sumCompletedRevenueSince(canteenId, since));
-        long completedOrders = orderRepository.countByCanteenIdAndStatus(canteenId, OrderStatus.COMPLETED);
+        BigDecimal revenue = safeAmount(orderRepository.sumAllCompletedRevenueSince(since));
+        long completedOrders = orderRepository.countByStatus(OrderStatus.COMPLETED);
         List<TopSellingItemResponse> topItems = getTopSellingItems(canteenId, 10);
 
         return new SalesReportResponse(safeDays, since, revenue, completedOrders, topItems);

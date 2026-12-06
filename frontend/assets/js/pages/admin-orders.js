@@ -19,17 +19,22 @@ async function loadOrders() {
     const orders = page?.content || [];
 
     if (orders.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No orders found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">No orders found.</td></tr>';
         return;
     }
 
     tbody.innerHTML = orders.map((o) => `
         <tr>
-            <td class="fw-semibold">${escapeHtml(o.orderNumber)}</td>
+            <td>
+                <div class="fw-semibold">${escapeHtml(o.orderNumber)}</div>
+                <div class="small text-muted">${new Date(o.createdAt).toLocaleString()}</div>
+            </td>
+            <td><span class="badge text-bg-light border text-dark">${escapeHtml(o.canteenName || 'Outlet')}</span></td>
             <td>
                 <div>${escapeHtml(o.customerName)}</div>
                 <div class="small text-muted">${escapeHtml(o.customerEmail)}</div>
             </td>
+            <td class="small">${(o.items || []).map((i) => `${i.quantity}× ${escapeHtml(i.itemName)}`).join(', ')}</td>
             <td class="small">${escapeHtml(o.pickupTimeSlot)}</td>
             <td><span class="uc-status-badge status-${o.status}">${o.status.replaceAll('_', ' ')}</span></td>
             <td class="small">${o.payment ? `${o.payment.paymentMethod} (${o.payment.paymentStatus})` : '—'}</td>

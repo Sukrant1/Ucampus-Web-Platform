@@ -54,6 +54,17 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     BigDecimal sumCompletedRevenueSince(@Param("canteenId") Long canteenId,
                                         @Param("since") Instant since);
 
-    @EntityGraph(attributePaths = {"user", "payment"})
+    @EntityGraph(attributePaths = {"user", "payment", "canteen", "items"})
     List<Order> findTop10ByCanteenIdOrderByCreatedAtDesc(Long canteenId);
+
+    long countByStatus(OrderStatus status);
+
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.status = :status")
+    BigDecimal sumTotalAmountByStatus(@Param("status") OrderStatus status);
+
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.status = 'COMPLETED' AND o.createdAt >= :since")
+    BigDecimal sumAllCompletedRevenueSince(@Param("since") Instant since);
+
+    @EntityGraph(attributePaths = {"user", "payment", "canteen", "items"})
+    List<Order> findTop10ByOrderByCreatedAtDesc();
 }
