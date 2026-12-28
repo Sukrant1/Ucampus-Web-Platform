@@ -21,7 +21,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
+// Keep these destructive fixture resets isolated from order/cart controller tests.
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:ucampus_menu_test;MODE=MySQL;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class MenuControllerTest {
