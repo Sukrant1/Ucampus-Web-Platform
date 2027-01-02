@@ -34,3 +34,17 @@ Use these seeded credentials only in a local development instance. Never expose 
 ## Automated quality checks
 
 The GitHub Actions workflow runs the Java 21 Maven backend integration tests for backend changes and supports manual runs. Test locally with `mvn -f backend/pom.xml test`. See [CI runs](https://github.com/Sukrant1/Ucampus-Web-Platform/actions/workflows/backend-ci.yml). The CI setup and test-database isolation fix were added with AI assistance.
+
+
+## Troubleshooting local startup
+
+From the repository root, check service health and inspect the backend logs if the page does not load:
+
+```bash
+docker compose ps
+docker compose logs --tail=100 backend mysql
+```
+
+The backend waits for MySQL to pass its health check. If a host port is already in use, set `FRONTEND_PORT`, `BACKEND_PORT` or `DB_PORT` in a local `.env` file before restarting Compose. Use the corresponding mapped host port in your browser or API client.
+
+Stop the local stack with `docker compose down`. The named MySQL volume retains local data between runs; use `docker compose down -v` only when you intentionally want to reset that database. The Compose defaults are for local development, not production. See the [setup guide](docs/setup-guide.md) for running the backend separately.
